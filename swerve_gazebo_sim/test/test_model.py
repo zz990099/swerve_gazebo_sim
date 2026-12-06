@@ -233,6 +233,17 @@ def test_invalid_namespace():
         names("bad-name", "swerve", "auto")
 
 
+def test_future_tolerances_in_sim_and_existing_configs(tmp_path):
+    cfg = load_config(ROOT / "config/swerve.yaml")
+    assert cfg["control"].pop("cmd_future_tolerance") == 0.03
+    assert cfg["control"].pop("feedback_future_tolerance") == 0.03
+    path = tmp_path / "existing.yaml"
+    path.write_text(yaml.safe_dump(cfg))
+    legacy = load_config(path)["control"]
+    assert legacy["cmd_future_tolerance"] == 0.01
+    assert legacy["feedback_future_tolerance"] == 0.01
+
+
 @pytest.mark.parametrize("change", ["missing", "unknown", "duplicate", "negative"])
 def test_reject_noncurrent_configuration(tmp_path, change):
     cfg = load_config(ROOT / "config/swerve.yaml")
