@@ -1,0 +1,19 @@
+site_name: Swerve Gazebo Sim
+repo_url: https://github.com/zz990099/swerve_gazebo_sim
+edit_uri: edit/main/docs/
+strict: true
+validation:
+  nav:
+    omitted_files: warn
+  links:
+    not_found: warn
+    anchors: warn
+nav:
+  - Overview: index.md
+  - Install and run: install.md
+  - Chassis:
+      - Architecture: ARCHITECTURE.md
+      - ROS interface: CHASSIS_INTERFACE.md
+      - Ideal localization: IDEAL_LOCALIZATION.md
+  - Validation: VALIDATION.md
+  - Versions and releases: release.md

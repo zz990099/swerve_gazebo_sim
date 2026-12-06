@@ -140,17 +140,41 @@ jobs:
             workspace/artifacts/
           if-no-files-found: warn
 
+  docs:
+    name: Documentation and package versions
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065e  # v5
+        with:
+          python-version: "3.12"
+      - name: Verify package versions
+        run: python3 tools/check_version.py
+      - name: Build the documentation
+        run: |
+          python -m pip install -r tools/requirements-docs.txt
+          mkdocs build --strict
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: documentation
+          path: site/
+          if-no-files-found: error
+
   required:
     name: swerve-sim-required
     runs-on: ubuntu-24.04
-    needs: [style, portable, simulation]
+    needs: [style, portable, simulation, docs]
     if: always()
     env:
       STYLE: ${{ needs.style.result }}
       PORTABLE: ${{ needs.portable.result }}
       SIMULATION: ${{ needs.simulation.result }}
+      DOCS: ${{ needs.docs.result }}
     steps:
       - name: Confirm validation passed
         run: |
-          echo "Style: $STYLE, portable: $PORTABLE, simulation: $SIMULATION"
-          test "$STYLE" = success && test "$PORTABLE" = success && test "$SIMULATION" = success
+          echo "Style: $STYLE, portable: $PORTABLE, simulation: $SIMULATION, docs: $DOCS"
+          test "$STYLE" = success && test "$PORTABLE" = success &&
+            test "$SIMULATION" = success && test "$DOCS" = success

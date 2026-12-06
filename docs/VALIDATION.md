@@ -1,8 +1,4 @@
-# Validation and migration baseline
-
-Old main baseline: `9358c96884d7fa4866cea7c053daa7a7cec82d8f`.
-Its existing CI run 37631105628 passed on 2026-10-07. This preserves the old code
-and test recipe; no new old-versus-new physical recordings were obtained locally.
+# Validation
 
 ## Portable checks
 
@@ -11,7 +7,8 @@ cmake -S swerve_chassis_core -B build-core -DCMAKE_BUILD_TYPE=Release
 cmake --build build-core -j2
 ctest --test-dir build-core --output-on-failure
 PYTHONPATH=swerve_gazebo_sim python3 -m pytest -q \
-  swerve_gazebo_sim/test/test_model.py swerve_gazebo_sim/test/test_truth.py
+  swerve_gazebo_sim/test/test_model.py swerve_gazebo_sim/test/test_truth.py \
+  swerve_gazebo_sim/test/test_localization.py
 ```
 
 Core coverage includes 10,000 seeded inverse/forward round trips, coordinated
@@ -22,9 +19,13 @@ on failure in release builds too (they do not rely on disabled `assert`).
 
 ## ROS and physical checks
 
-`colcon test` includes a real C++ controller process driven by fake joint states
-and a controlled ROS clock. It checks combined velocity, timeout, recovery,
-missing feedback, paused time and rollback. This test is separate from physics.
+After [building in a ROS workspace](install.md), run `colcon test` and
+`colcon test-result --verbose`. The suite drives the C++ controller with
+fake joint states and a controlled ROS clock. It checks combined velocity, timeout, recovery,
+missing feedback, future timestamp tolerance, paused time and rollback.
+
+Run physical acceptance from the built workspace with its overlay sourced.
+The harness starts the demo, drives a stamped publisher and saves the logs.
 
 ```bash
 python3 src/swerve_gazebo_sim/swerve_gazebo_sim/test/run_simulation.py \
@@ -36,18 +37,18 @@ vx/vy/wz, reversal across steering representations, and a zero-speed wheel.
 After settling, independent Gazebo poses must match the requested constant twist
 to 0.15 m / 0.10 rad over the observation interval. It also checks zero hold,
 command-loss braking, recovery and demo teardown after controller death.
-CI runs Humble/Fortress and Jazzy/Harmonic. Humble/Harmonic is not a matrix entry.
+CI runs Jazzy/Harmonic and Humble/Fortress. Use `--gazebo-version ign` for
+Fortress.
 
-Local implementation environment has no ROS or Gazebo. Portable checks can run
-here; ROS compilation, node integration and physical acceptance are established
-only by CI results, not by the mathematical model. This phase does not establish
-MPPI tracking improvement, calibrated actuator response, tire slip bounds,
-long-run drift, target-hardware latency, or old/new comparative path metrics.
-Those remain integration acceptance work after the MPPI migration.
+For a simulator result, record the simulator SHA, ROS and Gazebo versions, and
+the acceptance log. Use downstream MPPI benchmarks for route tracking metrics.
 
 ## Recorded implementation result — 2026-10-27
 
-Implementation commit: `634ca4624bc19dd6e404af3869c803d3dc2eb077`.
+The previous motion-mode baseline was commit
+`9358c96884d7fa4866cea7c053daa7a7cec82d8f`, validated by
+[CI run 37631105628](https://github.com/zz990099/swerve_gazebo_sim/actions/runs/37631105628).
+The continuous implementation commit was `634ca4624bc19dd6e404af3869c803d3dc2eb077`.
 [CI run 40512445066](https://github.com/zz990099/swerve_gazebo_sim/actions/runs/40512445066):
 Python/style/portable checks passed; both Humble/Fortress and Jazzy/Harmonic
 built all four packages and reported **30 tests, 0 errors, 0 failures, 0 skipped**.

@@ -1,0 +1,21 @@
+name: Release tag version
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Verify sim release tag
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
+      - name: Compare tag and package versions
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: python3 tools/check_version.py --tag "$RELEASE_TAG"
