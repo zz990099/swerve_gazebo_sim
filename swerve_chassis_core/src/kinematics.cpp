@@ -22,8 +22,9 @@ bool finite(const Joints & j)
 void validate(const Geometry & g, const Limits & l)
 {
   for (double v : {g.wheelbase, g.track_width, g.radius, l.steering, l.steering_rate, l.wheel_speed,
-                   l.wheel_acceleration, l.linear_speed, l.angular_speed, l.linear_acceleration,
-                   l.angular_acceleration, l.tracking_tolerance, l.stopped_speed}) {
+      l.wheel_acceleration, l.linear_speed, l.angular_speed, l.linear_acceleration,
+      l.angular_acceleration, l.tracking_tolerance, l.stopped_speed})
+  {
     if (!std::isfinite(v) || v <= 0) {
       throw std::invalid_argument("Limits must be finite and positive");
     }
@@ -57,7 +58,8 @@ Joints inverse(const Geometry & g, Twist t, const Wheels & reference)
       speed = -speed;
     }
     if (std::abs(std::abs(a) - pi / 2) < 1e-12 &&
-        std::abs(-a - reference[i]) < std::abs(a - reference[i])) {
+      std::abs(-a - reference[i]) < std::abs(a - reference[i]))
+    {
       a = -a;
       speed = -speed;
     }

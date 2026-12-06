@@ -22,8 +22,9 @@ namespace core = swerve_chassis_core;
 using Steady = std::chrono::steady_clock;
 class Controller : public rclcpp::Node
 {
- public:
-  Controller() : Node("swerve_controller")
+public:
+  Controller()
+  : Node("swerve_controller")
   {
     g_.wheelbase = positive("wheelbase", 0.6);
     g_.track_width = positive("track_width", 0.5);
@@ -77,39 +78,40 @@ class Controller : public rclcpp::Node
     }
     wheel_pub_ = create_publisher<std_msgs::msg::Float64MultiArray>("wheel_controller/commands", 1);
     steering_pub_ =
-        create_publisher<std_msgs::msg::Float64MultiArray>("steering_controller/commands", 1);
+      create_publisher<std_msgs::msg::Float64MultiArray>("steering_controller/commands", 1);
     state_pub_ = create_publisher<swerve_chassis_msgs::msg::ChassisState>(
         "chassis_controller/state", rclcpp::SensorDataQoS());
     feedback_sub_ = create_subscription<sensor_msgs::msg::JointState>(
         "joint_states", rclcpp::SensorDataQoS(),
-        [this](sensor_msgs::msg::JointState::ConstSharedPtr msg) { feedback(*msg); });
+      [this](sensor_msgs::msg::JointState::ConstSharedPtr msg) {feedback(*msg);});
     // Exactly one source. Legacy Nav2 Twist must be explicitly selected.
     const auto input = declare_parameter<std::string>("command_type", "stamped");
     if (input == "stamped") {
       command_sub_ = create_subscription<geometry_msgs::msg::TwistStamped>(
           "cmd_vel", 1, [this](geometry_msgs::msg::TwistStamped::ConstSharedPtr msg) {
-            const auto t = stamp_ns(msg->header.stamp);
-            observe_clock();
-            const auto received = now().nanoseconds();
-            if (msg->header.frame_id != body_frame_ || !valid_stamp(msg->header.stamp) ||
-                !time_valid(t, received, cmd_future_tolerance_, cmd_timeout_) ||
-                (have_command_ && t <= command_stamp_)) {
-              if (!fault_) {
-                RCLCPP_WARN(
+          const auto t = stamp_ns(msg->header.stamp);
+          observe_clock();
+          const auto received = now().nanoseconds();
+          if (msg->header.frame_id != body_frame_ || !valid_stamp(msg->header.stamp) ||
+          !time_valid(t, received, cmd_future_tolerance_, cmd_timeout_) ||
+          (have_command_ && t <= command_stamp_))
+          {
+            if (!fault_) {
+              RCLCPP_WARN(
                     get_logger(), "Rejected cmd_vel: frame=%s stamp=%.9f now=%.9f last=%.9f",
                     msg->header.frame_id.c_str(), seconds(t), seconds(received),
                     seconds(command_stamp_));
-              }
-              stop(1);
-              return;
             }
-            command(msg->twist, t);
+            stop(1);
+            return;
+          }
+          command(msg->twist, t);
           });
     } else if (input == "unstamped") {
       legacy_sub_ = create_subscription<geometry_msgs::msg::Twist>(
           "cmd_vel", 1, [this](geometry_msgs::msg::Twist::ConstSharedPtr msg) {
-            observe_clock();
-            command(*msg, now().nanoseconds());
+          observe_clock();
+          command(*msg, now().nanoseconds());
           });
     } else {
       throw std::invalid_argument("command_type must be stamped or unstamped");
@@ -117,7 +119,7 @@ class Controller : public rclcpp::Node
     // Parameters are startup-only, including geometry shared with URDF and
     // MPPI.
     parameter_callback_ =
-        add_on_set_parameters_callback([](const std::vector<rclcpp::Parameter> &) {
+      add_on_set_parameters_callback([](const std::vector<rclcpp::Parameter> &) {
           rcl_interfaces::msg::SetParametersResult result;
           result.successful = false;
           result.reason = "Restart controller to change configuration";
@@ -125,7 +127,7 @@ class Controller : public rclcpp::Node
         });
     last_clock_ = now().seconds();
     last_tick_ = last_clock_;
-    timer_ = create_wall_timer(std::chrono::milliseconds(10), [this]() { tick(); });
+    timer_ = create_wall_timer(std::chrono::milliseconds(10), [this]() {tick();});
   }
   void shutdown_stop()
   {
@@ -133,7 +135,7 @@ class Controller : public rclcpp::Node
     publish_targets();
   }
 
- private:
+private:
   double positive(const std::string & name, double value)
   {
     double v = declare_parameter<double>(name, value);
@@ -153,7 +155,7 @@ class Controller : public rclcpp::Node
   }
   static std::int64_t stamp_ns(const builtin_interfaces::msg::Time & t)
   {
-    return std::int64_t{t.sec} * 1'000'000'000 + t.nanosec;
+    return std::int64_t{t.sec} *1'000'000'000 + t.nanosec;
   }
   static double seconds(std::int64_t ns)
   {
@@ -206,7 +208,7 @@ class Controller : public rclcpp::Node
            Steady::now() - feedback_wall_ <= std::chrono::nanoseconds(feedback_timeout_);
   }
   static bool time_valid(
-      std::int64_t stamp, std::int64_t now, std::int64_t future, std::int64_t timeout)
+    std::int64_t stamp, std::int64_t now, std::int64_t future, std::int64_t timeout)
   {
     const auto age = now - stamp;
     return age >= -future && age <= timeout;
@@ -253,7 +255,8 @@ class Controller : public rclcpp::Node
     observe_clock();
     const auto t = stamp_ns(msg.header.stamp);
     if (!valid_stamp(msg.header.stamp) ||
-        !time_valid(t, now().nanoseconds(), feedback_future_tolerance_, feedback_timeout_)) {
+      !time_valid(t, now().nanoseconds(), feedback_future_tolerance_, feedback_timeout_))
+    {
       stop(2);
       return;
     }
@@ -263,15 +266,16 @@ class Controller : public rclcpp::Node
     core::Joints next;
     for (size_t i = 0; i < 4; ++i) {
       auto index = [&](const std::string & name) {
-        if (std::count(msg.name.begin(), msg.name.end(), name) != 1) {
-          return msg.name.size();
-        }
-        return static_cast<size_t>(std::find(msg.name.begin(), msg.name.end(), name) -
-                                   msg.name.begin());
-      };
+          if (std::count(msg.name.begin(), msg.name.end(), name) != 1) {
+            return msg.name.size();
+          }
+          return static_cast<size_t>(std::find(msg.name.begin(), msg.name.end(), name) -
+                 msg.name.begin());
+        };
       const size_t a = index(steering_names_[i]), w = index(wheel_names_[i]);
       if (a >= msg.name.size() || w >= msg.name.size() || a >= msg.position.size() ||
-          w >= msg.velocity.size()) {
+        w >= msg.velocity.size())
+      {
         stop(2);
         return;
       }
@@ -378,9 +382,9 @@ class Controller : public rclcpp::Node
     msg.consistency_residual = core::residual(g_, measured_);
     msg.geometry = {g_.wheelbase, g_.track_width, g_.radius};
     msg.limits = {
-        l_.steering,           l_.steering_rate, l_.wheel_speed,         l_.wheel_acceleration,
-        l_.linear_speed,       l_.angular_speed, l_.linear_acceleration, l_.angular_acceleration,
-        l_.tracking_tolerance, l_.stopped_speed};
+      l_.steering, l_.steering_rate, l_.wheel_speed, l_.wheel_acceleration,
+      l_.linear_speed, l_.angular_speed, l_.linear_acceleration, l_.angular_acceleration,
+      l_.tracking_tolerance, l_.stopped_speed};
     state_pub_->publish(msg);
   }
   core::Geometry g_;

@@ -17,17 +17,20 @@ double peak(const Wheels & w)
   return p;
 }
 }  // namespace
-Generator::Generator(Geometry g, Limits l) : geometry_(g), limits_(l)
+Generator::Generator(Geometry g, Limits l)
+: geometry_(g), limits_(l)
 {
   validate(g, l);
 }
-Result Generator::step(Twist desired, const Joints & measured, const State & previous,
-                       double dt) const
+Result Generator::step(
+  Twist desired, const Joints & measured, const State & previous,
+  double dt) const
 {
   const auto & l = limits_;
   if (!finite(desired) || !finite(measured) || !std::isfinite(dt) || dt <= 0 || dt > 0.1 ||
-      (previous.valid &&
-       (!finite(previous.command) || residual(geometry_, previous.command) > 1e-7))) {
+    (previous.valid &&
+    (!finite(previous.command) || residual(geometry_, previous.command) > 1e-7)))
+  {
     throw std::invalid_argument("Invalid generator input or snapshot");
   }
   State state = previous;
@@ -47,8 +50,8 @@ Result Generator::step(Twist desired, const Joints & measured, const State & pre
   const Joints old = state.command;
   const Twist start = forward(geometry_, old);
   double factor =
-      std::min({1.0, l.linear_speed / std::max(1e-12, std::hypot(desired.vx, desired.vy)),
-                l.angular_speed / std::max(1e-12, std::abs(desired.wz))});
+    std::min({1.0, l.linear_speed / std::max(1e-12, std::hypot(desired.vx, desired.vy)),
+        l.angular_speed / std::max(1e-12, std::abs(desired.wz))});
   desired = scale(desired, factor);
   desired = scale(
       desired,
@@ -60,27 +63,29 @@ Result Generator::step(Twist desired, const Joints & measured, const State & pre
     tracking &= std::abs(old.speed[i] - measured.speed[i]) <= l.wheel_acceleration * 0.1;
   }
   auto candidate = [&](double a) {
-    return inverse(geometry_,
-                   {start.vx + a * (desired.vx - start.vx), start.vy + a * (desired.vy - start.vy),
-                    start.wz + a * (desired.wz - start.wz)},
+      return inverse(geometry_,
+               {start.vx + a * (desired.vx - start.vx), start.vy + a * (desired.vy - start.vy),
+                 start.wz + a * (desired.wz - start.wz)},
                    old.steering);
-  };
+    };
   auto feasible = [&](const Joints & j) {
-    const auto t = forward(geometry_, j);
-    if (std::hypot(t.vx - start.vx, t.vy - start.vy) > l.linear_acceleration * dt + 1e-12 ||
-        std::abs(t.wz - start.wz) > l.angular_acceleration * dt + 1e-12) {
-      return false;
-    }
-    for (size_t i = 0; i < 4; ++i) {
-      if (std::abs(j.steering[i] - old.steering[i]) > l.steering_rate * dt + 1e-12 ||
-          std::abs(j.steering[i] - measured.steering[i]) >
-              l.tracking_tolerance + l.steering_rate * dt ||
-          std::abs(j.speed[i] - old.speed[i]) > l.wheel_acceleration * dt + 1e-12) {
+      const auto t = forward(geometry_, j);
+      if (std::hypot(t.vx - start.vx, t.vy - start.vy) > l.linear_acceleration * dt + 1e-12 ||
+        std::abs(t.wz - start.wz) > l.angular_acceleration * dt + 1e-12)
+      {
         return false;
       }
-    }
-    return true;
-  };
+      for (size_t i = 0; i < 4; ++i) {
+        if (std::abs(j.steering[i] - old.steering[i]) > l.steering_rate * dt + 1e-12 ||
+          std::abs(j.steering[i] - measured.steering[i]) >
+          l.tracking_tolerance + l.steering_rate * dt ||
+          std::abs(j.speed[i] - old.speed[i]) > l.wheel_acceleration * dt + 1e-12)
+        {
+          return false;
+        }
+      }
+      return true;
+    };
   // Follow only the connected feasible prefix. Never jump to a later feasible
   // branch after a steering wrap. Subdivide around individual wheel-vector
   // zeros and x=0 crossings, where the +/-pi/2 representation can change.
@@ -144,9 +149,9 @@ Result Generator::step(Twist desired, const Joints & measured, const State & pre
   } else if (peak(old.speed) > 1e-10) {
     // Common scale preserves all rolling constraints during braking.
     double reduction =
-        std::min({1.0, l.wheel_acceleration * dt / peak(old.speed),
-                  l.linear_acceleration * dt / std::max(1e-12, std::hypot(start.vx, start.vy)),
-                  l.angular_acceleration * dt / std::max(1e-12, std::abs(start.wz))});
+      std::min({1.0, l.wheel_acceleration * dt / peak(old.speed),
+          l.linear_acceleration * dt / std::max(1e-12, std::hypot(start.vx, start.vy)),
+          l.angular_acceleration * dt / std::max(1e-12, std::abs(start.wz))});
     for (double & v : state.command.speed) {
       v *= 1 - reduction;
     }

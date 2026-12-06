@@ -16,6 +16,22 @@ The compatibility job covers ROS 2 Humble with Gazebo Fortress.
 - If a change affects downstream MPPI, identify the tested simulator commit and
   include the relevant downstream checks.
 
+## Source style
+
+Use the default ROS 2 Jazzy `ament_uncrustify` rules for C++, as in Nav2.
+Use the pinned Black and Ruff versions for Python. Run these commands from the
+repository root.
+
+```bash
+sudo apt-get install ros-jazzy-ament-uncrustify python3-venv
+source /opt/ros/jazzy/setup.bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r tools/requirements-lint.txt
+.venv/bin/python tools/lint.py --check
+```
+
+Use `--fix` to apply C++ and Python formatting and then run all the checks.
+
 ## Review and merge
 
 Sign each contribution with `git commit -s` using your name and email, as described
