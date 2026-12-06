@@ -125,7 +125,7 @@ def test_controller_watchdogs_and_feedback():
         until(lambda s: s.fault == 0 and s.feedback_valid)
         for offset in (15, 30):
             until(
-                lambda s: s.fault == 0
+                lambda s, offset=offset: s.fault == 0
                 and s.feedback_valid
                 and stamp_ns(s.feedback_stamp) - stamp_ns(s.header.stamp)
                 == offset * 1_000_000,
