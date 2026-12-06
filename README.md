@@ -56,7 +56,8 @@ Version 1.0 removes the legacy `swerve_gazebo_sim/ChassisCommand` and mode state
 messages. For [Swerve MPPI](https://github.com/zz990099/swerve_mppi) integration,
 use the simulator commit locked in MPPI's `dependencies.repos`.
 
-[Architecture](docs/ARCHITECTURE.md) · [Interface](docs/CHASSIS_INTERFACE.md) ·
-[Validation](docs/VALIDATION.md) · [Changelog](CHANGELOG.md)
+[Documentation](docs/index.md) · [Architecture](docs/ARCHITECTURE.md) ·
+[Interface](docs/CHASSIS_INTERFACE.md) · [Validation](docs/VALIDATION.md) ·
+[Changelog](CHANGELOG.md)
 
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Apache-2.0](LICENSE)

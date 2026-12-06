@@ -32,6 +32,18 @@ python3 -m venv .venv
 
 Use `--fix` to apply C++ and Python formatting and then run all the checks.
 
+## Documentation
+
+Update the [documentation](docs/index.md) alongside public interface and
+configuration changes. You can preview it locally with the same MkDocs version as CI.
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r tools/requirements-docs.txt
+.venv/bin/mkdocs build --strict
+.venv/bin/mkdocs serve
+```
+
 ## Review and merge
 
 Sign each contribution with `git commit -s` using your name and email, as described
