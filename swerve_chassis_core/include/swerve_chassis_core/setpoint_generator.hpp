@@ -5,11 +5,11 @@ namespace swerve_chassis_core
 {
 class Generator
 {
- public:
+public:
   Generator(Geometry geometry = {}, Limits limits = {});
   Result step(Twist desired, const Joints & measured, const State &, double dt) const;
 
- private:
+private:
   Geometry geometry_;
   Limits limits_;
 };

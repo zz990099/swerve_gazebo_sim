@@ -32,8 +32,9 @@ int main()
     check(residual(g, j) < 1e-12, "consistent inverse");
   }
   for (Twist target :
-       {Twist{0, 0.3, 0}, Twist{0.4, 0.2, 0.3}, Twist{0, 0, 0.4}, Twist{-0.3, 0.01, 0},
-        Twist{-0.3, -0.01, 0}, Twist{0.125, -0.15, 0.5}, Twist{}}) {
+    {Twist{0, 0.3, 0}, Twist{0.4, 0.2, 0.3}, Twist{0, 0, 0.4}, Twist{-0.3, 0.01, 0},
+      Twist{-0.3, -0.01, 0}, Twist{0.125, -0.15, 0.5}, Twist{}})
+  {
     for (int n = 0; n < 1500; ++n) {
       auto out = generator.step(target, actual, state, 0.01);
       check(residual(g, out.state.command) < 1e-8, "coordinated command");
@@ -87,14 +88,15 @@ int main()
         check(std::abs(out.state.command.steering[i] - actual.steering[i]) <=
                 l.tracking_tolerance + l.steering_rate * .01 + 1e-9,
               "drive waits for actual steering");
-        if (first_drive < 0) first_drive = n;
+        if (first_drive < 0) {first_drive = n;}
       }
     }
     state = out.state;
     auto servo = state.command;
-    for (int i = 0; i < 4; ++i)
+    for (int i = 0; i < 4; ++i) {
       servo.steering[i] = actual.steering[i] +
         (1 - std::exp(-.01 / .12)) * (servo.steering[i] - actual.steering[i]);
+    }
     actual = response(actual, servo, l, .01);
   }
   check(first_drive > 0 && first_drive < 150, "finite servo presteers without staircase waits");
@@ -110,5 +112,5 @@ int main()
   }
   check(threw, "invalid dt");
   std::cout << "PASS: randomized kinematics, limits, transitions, restore, "
-               "stall, residual, SE2\n";
+    "stall, residual, SE2\n";
 }
