@@ -1,0 +1,31 @@
+# Contributing to Swerve Gazebo Sim
+
+Open a short-lived branch from the latest `main` and submit a focused pull
+request against `main`. Use a descriptive title and identify any changes to
+the C++ API, ROS topics or messages, launch arguments, and configuration defaults.
+
+## Build and validate
+
+Use Ubuntu 24.04, ROS 2 Jazzy, and Gazebo Harmonic for primary development.
+The compatibility job covers ROS 2 Humble with Gazebo Fortress.
+
+- Follow the [build instructions](README.md#build-and-run) to set up a ROS workspace.
+- Use the [validation guide](docs/VALIDATION.md) for portable and ROS tests.
+- Run independent chassis acceptance for changes affecting motion, timing, launch,
+  or simulation behavior. Include the ROS and Gazebo versions with your results.
+- If a change affects downstream MPPI, identify the tested simulator commit and
+  include the relevant downstream checks.
+
+## Review and merge
+
+Sign each contribution with `git commit -s` using your name and email, as described
+in the [Developer Certificate of Origin](https://developercertificate.org/).
+Preserve existing attribution and sign-offs when carrying commits forward.
+
+Fill out the PR template, address review findings, and confirm the checks on the
+latest revision. Use squash merges for ordinary focused changes. Use a merge commit
+when a downstream repository already pins a commit from the branch and that exact
+commit needs to become part of `main`. To roll back a merged change, open a PR
+with the revert and include the relevant validation results.
+
+Report potential vulnerabilities privately using the [security policy](SECURITY.md).
