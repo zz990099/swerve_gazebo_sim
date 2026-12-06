@@ -4,6 +4,11 @@ ROS 2 / Gazebo chassis simulation with independent steering and reversible drive
 The body command is `(vx, vy, wz)` in `base_footprint`, including simultaneous
 translation and rotation. There is no Ackermann / crab / spin mode protocol.
 
+| Support | ROS 2 | Gazebo | Ubuntu |
+| --- | --- | --- | --- |
+| Tier 1 | Jazzy | Harmonic | 24.04 |
+| Compatibility | Humble | Fortress | 22.04 |
+
 | Package | Responsibility |
 | --- | --- |
 | `swerve_chassis_core` | ROS-free C++17 kinematics, coordinated setpoints, response, SE(2) integration |
@@ -47,10 +52,11 @@ ros2 topic pub -r 20 /cmd_vel geometry_msgs/msg/Twist \
 
 Select exactly one input type; the node never subscribes to both.
 
-**Breaking version 1.0:** old `swerve_gazebo_sim/ChassisCommand` and mode state
-messages are removed. The existing MPPI main is not compatible yet; its next
-migration must depend on the core and new messages. Pin the old sim commit
-`9358c96884d7fa4866cea7c053daa7a7cec82d8f` to reproduce the old pair.
+Version 1.0 removes the legacy `swerve_gazebo_sim/ChassisCommand` and mode state
+messages. For [Swerve MPPI](https://github.com/zz990099/swerve_mppi) integration,
+use the simulator commit locked in MPPI's `dependencies.repos`.
 
 [Architecture](docs/ARCHITECTURE.md) · [Interface](docs/CHASSIS_INTERFACE.md) ·
-[Validation](docs/VALIDATION.md)
+[Validation](docs/VALIDATION.md) · [Changelog](CHANGELOG.md)
+
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Apache-2.0](LICENSE)
