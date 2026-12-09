@@ -15,8 +15,10 @@ See the [architecture](ARCHITECTURE.md) and [interface reference](CHASSIS_INTERF
 2. Run `python3 tools/check_version.py` and `mkdocs build --strict`. Verify
    the CI jobs on the resulting `main` commit, including Jazzy/Harmonic and
    Humble/Fortress physical acceptance.
-3. For changes to the MPPI contract or execution behavior, verify downstream
-   MPPI against the exact candidate SHA and record the results.
+3. For changes to the MPPI contract or execution behavior, confirm the
+   [downstream MPPI smoke test](VALIDATION.md#downstream-mppi-smoke-test) on the
+   exact candidate SHA. Run MPPI's full benchmarks in the PR that updates its
+   simulator dependency lock.
 4. After maintainer approval, create the annotated release tag on the verified
    commit. Check the tag workflow and publish the source release with the
    changelog and links to its acceptance results.

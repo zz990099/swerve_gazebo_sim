@@ -13,8 +13,9 @@ The compatibility job covers ROS 2 Humble with Gazebo Fortress.
 - Use the [validation guide](docs/VALIDATION.md) for portable and ROS tests.
 - Run independent chassis acceptance for changes affecting motion, timing, launch,
   or simulation behavior. Include the ROS and Gazebo versions with your results.
-- If a change affects downstream MPPI, identify the tested simulator commit and
-  include the relevant downstream checks.
+- Changes to the chassis packages, models, configuration or launch files trigger
+  the downstream MPPI FollowPath smoke test. Include its result when reviewing
+  changes to the MPPI contract or execution behavior.
 
 ## Source style
 
