@@ -1,0 +1,86 @@
+name: Downstream MPPI smoke test
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'swerve_chassis_core/**'
+      - 'swerve_chassis_msgs/**'
+      - 'swerve_chassis_controller/**'
+      - 'swerve_gazebo_sim/**'
+      - '.github/workflows/downstream-mppi.yaml'
+  push:
+    branches: [main]
+    paths:
+      - 'swerve_chassis_core/**'
+      - 'swerve_chassis_msgs/**'
+      - 'swerve_chassis_controller/**'
+      - 'swerve_gazebo_sim/**'
+      - '.github/workflows/downstream-mppi.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: downstream-mppi-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  follow-path:
+    name: MPPI FollowPath on Jazzy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    container: ros:jazzy-ros-base-noble@sha256:c7f97b40c5f31c00622bad14535a1fda6cc4d650f3c4c1b21e898cb68e68f75c
+    defaults:
+      run:
+        shell: bash
+    env:
+      ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
+      ROS_DOMAIN_ID: '83'
+      MPLBACKEND: Agg
+    steps:
+      - name: Check out the downstream MPPI baseline
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          repository: zz990099/swerve_mppi
+          ref: '7110b92f3c5d392babe06ba9ca361194401603ac'
+          persist-credentials: false
+      - name: Check out the simulator candidate
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          path: companion/swerve_gazebo_sim
+          persist-credentials: false
+      - name: Build MPPI with the exact simulator candidate
+        uses: ./.github/actions/setup-jazzy
+        with:
+          chassis-sha: ${{ github.sha }}
+          pr-head-sha: ''
+          simulation: 'true'
+      - name: Run the FollowPath smoke test
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          source install/local_setup.bash
+          python3 swerve_mppi_ros/tests/run_trajectory_rounds.py \
+            --chassis-root companion/swerve_gazebo_sim --output artifacts/smoke \
+            --rounds 1 --seed-base 42 --min-path-length 12 --max-speed 1.0 \
+            --path-frame map --cases straight --commit "$(git rev-parse HEAD)"
+      - name: Record the tested revisions and environment
+        if: always()
+        env:
+          CHASSIS_PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          mkdir -p artifacts
+          printf 'simulator_checkout_sha=%s\nsimulator_pr_head_sha=%s\n' \
+            "$GITHUB_SHA" "$CHASSIS_PR_HEAD" > artifacts/simulator-refs.txt
+          if [[ -s "$RUNNER_TEMP/mppi-environment.json" ]]; then
+            cp "$RUNNER_TEMP/mppi-environment.json" artifacts/environment.json
+          fi
+      - name: Upload downstream validation logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: downstream-mppi-follow-path
+          path: |
+            artifacts/
+            log/
