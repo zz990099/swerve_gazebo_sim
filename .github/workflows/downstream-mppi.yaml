@@ -36,6 +36,7 @@ jobs:
       run:
         shell: bash
     env:
+      RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
       ROS_AUTOMATIC_DISCOVERY_RANGE: LOCALHOST
       ROS_DOMAIN_ID: '83'
       MPLBACKEND: Agg
@@ -44,7 +45,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
         with:
           repository: zz990099/swerve_mppi
-          ref: '7110b92f3c5d392babe06ba9ca361194401603ac'
+          ref: 'd4949778d667145eb59baa2e3af7f8f3f82f6deb'
           persist-credentials: false
       - name: Check out the simulator candidate
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
