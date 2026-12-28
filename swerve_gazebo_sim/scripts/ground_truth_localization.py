@@ -8,6 +8,7 @@ from collections import deque
 import rclpy
 from geometry_msgs.msg import TransformStamped
 from nav_msgs.msg import Odometry
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from swerve_gazebo_sim.planar_localization import PoseHistory, map_to_odom
 from tf2_ros import TransformBroadcaster
@@ -114,9 +115,11 @@ def main():
     node = GroundTruthLocalization()
     try:
         rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        rclpy.try_shutdown()
 
 
 if __name__ == "__main__":
