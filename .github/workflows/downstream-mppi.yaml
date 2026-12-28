@@ -45,7 +45,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
         with:
           repository: zz990099/swerve_mppi
-          ref: 'd4949778d667145eb59baa2e3af7f8f3f82f6deb'
+          ref: '912d79fe32cf673bb75bc8b2ddaa14bad48ff9b7'
           persist-credentials: false
       - name: Check out the simulator candidate
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
