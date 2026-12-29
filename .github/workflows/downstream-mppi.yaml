@@ -45,7 +45,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
         with:
           repository: zz990099/swerve_mppi
-          ref: 'fbee6aeb0b2d357ad18ca04df68fc60384760e0c'
+          ref: '4eca5e8bee7e12b391a739249422b299acf43764'
           persist-credentials: false
       - name: Check out the simulator candidate
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
@@ -66,6 +66,12 @@ jobs:
             --chassis-root companion/swerve_gazebo_sim --output artifacts/smoke \
             --rounds 1 --seed-base 42 --min-path-length 12 --max-speed 1.0 \
             --path-frame map --cases straight --commit "$(git rev-parse HEAD)"
+      - name: Verify cancellation through measured standstill
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          source install/local_setup.bash
+          ROS_DOMAIN_ID=84 python3 swerve_mppi_ros/tests/run_gazebo.py --cancel-only \
+            --chassis-root companion/swerve_gazebo_sim --logs artifacts/cancellation
       - name: Record the tested revisions and environment
         if: always()
         env:
