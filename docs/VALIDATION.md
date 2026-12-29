@@ -49,7 +49,9 @@ The [downstream workflow](https://github.com/zz990099/swerve_gazebo_sim/actions/
 runs on ROS 2 Jazzy and Gazebo Harmonic when the chassis packages, models,
 configuration or launch files change. It builds a pinned MPPI revision with the
 exact simulator checkout, including the tested merge commit for a pull request,
-then runs the straight FollowPath case with Cyclone DDS and localhost discovery.
+then runs straight FollowPath and cancellation on separate ROS domains with
+Cyclone DDS and localhost discovery. Cancellation must reach measured standstill
+without a chassis fault. The recorder checks feedback through braking.
 The artifact records both source revisions, the simulator pull request head,
 the ROS/Gazebo environment, startup conditions, process cleanup and test logs.
 Run the same workflow manually for a candidate that does not match the path filters.
